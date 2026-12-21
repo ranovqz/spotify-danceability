@@ -2,13 +2,13 @@ def average(values: list[float]) -> float:
     return sum(values) / len(values)
 
 
-def average_by(records: list[dict], field: str) -> dict:
+def average_by(records: list[dict], field: str, column: str = "danceability") -> dict:
     groups = {}
     for rec in records:
         key = rec[field]
         if key not in groups:
             groups[key] = []
-        groups[key].append(rec["danceability"])
+        groups[key].append(rec[column])
 
     result = {}
     for key in groups:
@@ -51,6 +51,7 @@ def compare_groups(records: list[dict]) -> list[str]:
 def get_answers(records: list[dict], genres: dict, years: dict) -> list[str]:
     values = [rec["danceability"] for rec in records]
     ids = {rec["id"] for rec in records}
+    energy = average_by(records, "genre", "energy")
     best = max(genres, key=genres.get)
     peak = max(years, key=years.get)
     lines = [
@@ -62,7 +63,7 @@ def get_answers(records: list[dict], genres: dict, years: dict) -> list[str]:
         "Средняя танцевальность по жанрам плейлистов",
     ]
     for genre in sorted(genres, key=genres.get, reverse=True):
-        lines.append(f"{genre}: {genres[genre]:.4f}")
+        lines.append(f"{genre}: {genres[genre]:.4f} (энергичность {energy[genre]:.4f})")
 
     lines.append("\nПо году выпуска альбома (2010–2019)")
     for year in sorted(years):
@@ -72,5 +73,6 @@ def get_answers(records: list[dict], genres: dict, years: dict) -> list[str]:
     lines.append("\nСравнение двух групп")
     lines.extend(compare_groups(records))
     lines.append("\nПримерное число ударов = темп × длительность в минутах")
-    lines.append(f"Среднее при BPM > 0: {average_beats(records):.2f}")
+    count = sum(1 for rec in records if rec["tempo"] > 0)
+    lines.append(f"Среднее при BPM > 0 ({count} записей): {average_beats(records):.2f}")
     return lines
