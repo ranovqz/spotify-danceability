@@ -2,6 +2,7 @@ from pathlib import Path
 
 from analysis import average_by, by_year, get_answers
 from load_data import load_data
+from numpy_stats import numpy_stats
 
 
 def main() -> None:
@@ -14,6 +15,7 @@ def main() -> None:
     genres = average_by(records, "genre")
     years = by_year(records)
     lines = get_answers(records, genres, years)
+    lines.extend(numpy_stats(records))
 
     text = "\n".join(lines)
     print(text)
