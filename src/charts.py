@@ -1,5 +1,8 @@
 from pathlib import Path
 
+import matplotlib
+
+matplotlib.use("Agg")  # Сохраняем графики в PNG без открытия окон.
 import matplotlib.pyplot as plt
 
 
@@ -28,10 +31,12 @@ def year_chart(years: dict, folder: Path) -> None:
                            "Год выпуска альбома", "Средняя танцевальность")
     ax.plot(x, y, marker="o", linewidth=2.5, color="#136f70")
     ax.set_xticks(x)
-    ax.set_ylim(min(y) - 0.01, max(y) + 0.012)
-    for year in x:
-        ax.annotate(f"{years[year]:.3f}", (year, years[year]),
-                    xytext=(0, 10), textcoords="offset points", ha="center")
+    ax.set_ylim(min(y) - 0.012, max(y) + 0.012)
+    for i, year in enumerate(x):
+        offset = -20 if i in (1, 4, 6, 9) else 12
+        ax.annotate(f"{years[year]:.4f}", (year, years[year]),
+                    xytext=(0, offset), textcoords="offset points", ha="center",
+                    bbox={"facecolor": "white", "edgecolor": "none", "pad": 1})
     save_chart(fig, folder / "by_year.png")
 
 
