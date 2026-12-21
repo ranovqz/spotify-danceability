@@ -46,3 +46,31 @@ def compare_groups(records: list[dict]) -> list[str]:
         f"EDM ({len(edm)} записей): {second:.4f}",
         f"Разница (Hip-Hop − EDM): {first - second:+.4f}",
     ]
+
+
+def get_answers(records: list[dict], genres: dict, years: dict) -> list[str]:
+    values = [rec["danceability"] for rec in records]
+    ids = {rec["id"] for rec in records}
+    best = max(genres, key=genres.get)
+    peak = max(years, key=years.get)
+    lines = [
+        f"Прочитано строк без заголовка: {len(records)}",
+        f"Уникальных треков по track_id: {len(ids)}",
+        f"Средняя танцевальность: {average(values):.4f}",
+        f"Лидер по средней танцевальности: {best} ({genres[best]:.4f})",
+        "",
+        "Средняя танцевальность по жанрам плейлистов",
+    ]
+    for genre in sorted(genres, key=genres.get, reverse=True):
+        lines.append(f"{genre}: {genres[genre]:.4f}")
+
+    lines.append("\nПо году выпуска альбома (2010–2019)")
+    for year in sorted(years):
+        lines.append(f"{year}: {years[year]:.4f}")
+    lines.append(f"Максимум за десятилетие: {peak} ({years[peak]:.4f})")
+
+    lines.append("\nСравнение двух групп")
+    lines.extend(compare_groups(records))
+    lines.append("\nПримерное число ударов = темп × длительность в минутах")
+    lines.append(f"Среднее при BPM > 0: {average_beats(records):.2f}")
+    return lines
