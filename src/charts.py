@@ -33,3 +33,27 @@ def year_chart(years: dict, folder: Path) -> None:
         ax.annotate(f"{years[year]:.3f}", (year, years[year]),
                     xytext=(0, 10), textcoords="offset points", ha="center")
     save_chart(fig, folder / "by_year.png")
+
+
+def genre_chart(genres: dict, folder: Path) -> None:
+    names = sorted(genres, key=genres.get, reverse=True)
+    labels = [name.upper() if name in ("edm", "r&b") else name.title() for name in names]
+    values = [genres[name] for name in names]
+    fig, ax = create_chart("Танцевальность по жанрам",
+                           "Жанр плейлиста", "Средняя танцевальность")
+    colors = ["#08786f"] + ["#5474a5"] * (len(names) - 1)
+    bars = ax.bar(labels, values, width=0.68, color=colors)
+    ax.set_ylim(0, 1)
+    ax.bar_label(bars, fmt="%.4f", padding=5)
+    save_chart(fig, folder / "by_genre.png")
+
+
+def tempo_chart(records: list[dict], folder: Path) -> None:
+    tempos = [rec["tempo"] for rec in records if rec["tempo"] > 0]
+    fig, ax = create_chart("Распределение темпа треков",
+                           "Темп, ударов в минуту (BPM)", "Число записей")
+    bins = range(0, int(max(tempos)) + 11, 10)
+    ax.hist(tempos, bins=bins, color="#137b79", edgecolor="white")
+    ax.set_xticks(range(0, int(max(tempos)) + 21, 20))
+    ax.set_xlim(0, bins[-1])
+    save_chart(fig, folder / "tempo.png")
