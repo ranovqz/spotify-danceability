@@ -57,3 +57,22 @@ def tempo_chart(records: list[dict], folder: Path) -> None:
     ax.set_xticks(range(0, int(max(tempos)) + 21, 20))
     ax.set_xlim(0, bins[-1])
     save_chart(fig, folder / "tempo.png")
+
+
+def energy_chart(records: list[dict], folder: Path) -> None:
+    energy = [rec["energy"] for rec in records]
+    dance = [rec["danceability"] for rec in records]
+    fig, ax = create_chart("Энергичность и танцевальность треков",
+                           "Энергичность", "Танцевальность")
+    ax.scatter(energy, dance, s=9, alpha=0.11, color="#234d94", linewidths=0)
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    save_chart(fig, folder / "energy.png")
+
+
+def save_charts(records: list[dict], genres: dict, years: dict, folder: Path) -> None:
+    folder.mkdir(exist_ok=True)
+    year_chart(years, folder)
+    genre_chart(genres, folder)
+    tempo_chart(records, folder)
+    energy_chart(records, folder)
